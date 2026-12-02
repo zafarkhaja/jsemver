@@ -1342,8 +1342,14 @@ public class Version implements Comparable<Version>, Serializable {
     }
 
     private static int compareIdentifiers(String thisId, String otherId) {
-        if (isNumeric(thisId) && isNumeric(otherId)) {
+        boolean thisIsNumeric = isNumeric(thisId);
+        boolean otherIsNumeric = isNumeric(otherId);
+        if (thisIsNumeric && otherIsNumeric) {
             return Long.valueOf(thisId).compareTo(Long.valueOf(otherId));
+        } else if (thisIsNumeric || otherIsNumeric) {
+            // Numeric identifiers always have lower precedence than
+            // non-numeric identifiers. (SemVer p.11)
+            return thisIsNumeric ? -1 : 1;
         } else {
             return thisId.compareTo(otherId);
         }

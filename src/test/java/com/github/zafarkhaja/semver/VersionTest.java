@@ -1190,6 +1190,21 @@ class VersionTest {
         }
 
         @Test
+        void shouldGiveLowerPrecedenceToNumericIdentifierRegardlessOfAsciiOrder() {
+            // Numeric identifiers always have lower precedence than
+            // non-numeric ones, even when the non-numeric identifier would
+            // sort lower lexically in ASCII order. (SemVer spec, item 11)
+            Version numeric = Version.of(1, "2");
+            Version alphanumeric = Version.of(1, "1a");
+            assertTrue(0 > numeric.compareTo(alphanumeric));
+            assertTrue(0 < alphanumeric.compareTo(numeric));
+
+            Version hyphen = Version.of(1, "-");
+            assertTrue(0 > Version.of(1, "1").compareTo(hyphen));
+            assertTrue(0 < hyphen.compareTo(Version.of(1, "1")));
+        }
+
+        @Test
         void shouldCompareNumericIdentifiersNumerically() {
             Version v = Version.of(1, "22");
             assertTrue(0 > v.compareTo(Version.of(1, "111")));
