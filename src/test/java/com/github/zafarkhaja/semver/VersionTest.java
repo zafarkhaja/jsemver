@@ -1238,6 +1238,16 @@ class VersionTest {
                 assertTrue(0 > v1.compareTo(v2));
             }
         }
+
+        @Test
+        void shouldCompareBuildIdentifiersAboveLongMaxValue() {
+            Version v1 = Version.parse("1.0.0+99999999999999999999");
+            Version v2 = Version.parse("1.0.0+1");
+            assertTrue(v1.compareTo(v2) > 0);
+            assertTrue(v2.compareTo(v1) < 0);
+            assertFalse(v1.equals(v2));
+            assertEquals(v1, Version.parse("1.0.0+99999999999999999999"));
+        }
     }
 
     @Nested

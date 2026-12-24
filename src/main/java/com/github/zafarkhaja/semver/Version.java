@@ -1330,7 +1330,13 @@ public class Version implements Comparable<Version>, Serializable {
 
     private static int compareIdentifiers(String thisId, String otherId) {
         if (isNumeric(thisId) && isNumeric(otherId)) {
-            return Long.valueOf(thisId).compareTo(Long.valueOf(otherId));
+            // Numeric identifiers have no leading zeroes, so comparing by
+            // length first and then lexically is numeric comparison without
+            // overflowing on build identifiers above Long.MAX_VALUE.
+            if (thisId.length() != otherId.length()) {
+                return thisId.length() < otherId.length() ? -1 : 1;
+            }
+            return thisId.compareTo(otherId);
         } else {
             return thisId.compareTo(otherId);
         }
